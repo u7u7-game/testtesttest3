@@ -187,6 +187,117 @@ const introLines = [
 
 ];
 
+// ================================
+// 모바일 인트로 독백 자동 페이지 분할
+// PC에서는 기존 페이지 구성 유지
+// ================================
+
+function getResponsiveIntroLines() {
+  const isTouchDevice =
+    window.matchMedia("(pointer: coarse)").matches ||
+    navigator.maxTouchPoints > 0;
+
+  // PC에서는 원본 인트로 12페이지 그대로 사용
+  if (!isTouchDevice && window.innerWidth > 700) {
+    return introLines;
+  }
+
+  // 현재 화면의 실제 가로·세로 크기
+  const screenWidth = window.innerWidth;
+  const screenHeight = window.innerHeight;
+
+  // 한 줄에 들어가는 한글 글자 수 추정
+  const charsPerRow = Math.max(
+    10,
+    Math.floor((screenWidth - 100) / 20)
+  );
+
+  // 한 페이지에 보여줄 최대 줄 수
+  // 아래 SKIP과 ▶ 버튼의 공간은 별도로 확보
+  const maxRows = Math.max(
+    6,
+    Math.min(15, Math.floor((screenHeight - 160) / 36))
+  );
+
+  // 기존 줄바꿈과 화면에서 자동으로 접히는 줄 계산
+  function countRows(text) {
+    return String(text).split("\n").reduce((total, line) => {
+      const characters = Array.from(line).length;
+
+      return total + Math.max(
+        1,
+        Math.ceil(characters / charsPerRow)
+      );
+    }, 0);
+  }
+
+  const result = [];
+
+  for (const originalText of introLines) {
+    // 원래 독백의 문단 구분을 최대한 보존
+    const paragraphs = String(originalText)
+      .trim()
+      .split(/\n[ \t]*\n/);
+
+    let currentPage = "";
+    let currentRows = 0;
+
+    function finishPage() {
+      if (currentPage.trim()) {
+        result.push(currentPage.trim());
+      }
+
+      currentPage = "";
+      currentRows = 0;
+    }
+
+    function addText(text, separator) {
+      const hasContent = currentPage.length > 0;
+
+      const extraRows =
+        countRows(text) +
+        (hasContent && separator === "\n\n" ? 1 : 0);
+
+      if (
+        hasContent &&
+        currentRows + extraRows > maxRows
+      ) {
+        finishPage();
+      }
+
+      const needsSeparator = currentPage.length > 0;
+
+      currentPage +=
+        (needsSeparator ? separator : "") + text;
+
+      currentRows +=
+        countRows(text) +
+        (needsSeparator && separator === "\n\n" ? 1 : 0);
+    }
+
+    for (const paragraph of paragraphs) {
+      // 한 문단이 들어갈 경우 문단 단위로 배치
+      if (countRows(paragraph) <= maxRows) {
+        addText(paragraph, "\n\n");
+        continue;
+      }
+
+      // 아주 긴 문단만 기존 줄바꿈 단위로 분할
+      finishPage();
+
+      for (const line of paragraph.split("\n")) {
+        addText(line, "\n");
+      }
+
+      finishPage();
+    }
+
+    finishPage();
+  }
+
+  return result;
+}
+
 
   // ================================
   // 독백 화면 디자인
@@ -1066,6 +1177,6 @@ window.replayXpBoot = () => playStoryScene([""], true, true);
 
     // Phase 1에서 정상 시작할 때 인트로 실행
   if (document.documentElement.dataset.gamePhase === "1") {
-    playStoryScene(introLines, true);
+    playStoryScene(getResponsiveIntroLines(), true);
   }
 })();
