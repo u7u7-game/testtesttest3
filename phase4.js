@@ -289,46 +289,31 @@ scrollbar-width: none !important;
         }
       }
 
-      /* ========================================
-         스마트폰 세로: 자막과 인물 4명 배치
+      /      /* ========================================
+         스마트폰 세로: 자막 전용 레이아웃
+         인물 배치는 방 화면 전용 스타일에서 처리
       ======================================== */
 
       @media (max-width: 650px) and (orientation: portrait) {
 
-              /* ========================================
-           Phase 4 스마트폰 세로: 방 배경 확대
-           PC의 기존 배경 구도는 유지
-        ======================================== */
-
-        html[data-device-type="phone"]
-        #phase4-room-background {
-          background-size: auto 125% !important;
-          background-position: center 43% !important;
-          background-repeat: no-repeat !important;
-          overflow: hidden !important;
-        }
-
-        /* 화면 아래 자막바 */
         html[data-device-type="phone"] #phase4-dialogue-box {
           left: 10px;
           right: 10px;
           bottom: max(12px, env(safe-area-inset-bottom, 0px));
-          height: clamp(172px, 29dvh, 230px);
+          height: clamp(184px, 24dvh, 240px);
         }
 
-        /* 자막 글씨 */
         html[data-device-type="phone"]
         #phase4-dialogue-box .phase4-dialogue-text {
           top: 16px;
           left: 14px;
           right: 14px;
-          bottom: 42px;
+          bottom: 44px;
 
-          font-size: clamp(16px, 4.2vw, 19px);
-          line-height: 1.55;
+          font-size: clamp(16px, 4.3vw, 19px);
+          line-height: 1.58;
         }
 
-        /* ▶ 다음 대사 버튼 */
         html[data-device-type="phone"]
         #phase4-dialogue-box .phase4-dialogue-next {
           right: 8px;
@@ -336,68 +321,6 @@ scrollbar-width: none !important;
           min-width: 44px;
           min-height: 40px;
           touch-action: manipulation;
-        }
-
-                /* ========================================
-           모바일 세로 전용 등장인물 공통 설정
-           PC 원본 인물 배치 유지
-        ======================================== */
-
-        html[data-device-type="phone"]
-        #phase4-room-background > img[src$=".png"] {
-          top: auto !important;
-          bottom: clamp(140px, 22dvh, 210px) !important;
-
-          max-width: none !important;
-          max-height: none !important;
-          height: auto !important;
-
-          object-fit: contain !important;
-        }
-
-        /* 소희 - 중앙에서 약간 왼쪽 */
-        html[data-device-type="phone"]
-        #phase4-room-background > img[src$="sohee_(3).png"] {
-          left: 39% !important;
-          width: 126vw !important;
-
-          transform: translateX(-50%) !important;
-        }
-
-        /* 박원빈 - 왼쪽으로 이동해 소희와 간격 확보 */
-        html[data-device-type="phone"]
-        #phase4-room-background > img[src$="wonbin.png"] {
-          left: 8% !important;
-          width: 120vw !important;
-
-          transform: translateX(-50%) !important;
-        }
-
-        /* 이찬영 - 소희 오른쪽 */
-        html[data-device-type="phone"]
-        #phase4-room-background > img[src$="anton.png"] {
-          left: 70% !important;
-          width: 120vw !important;
-
-          transform: translateX(-50%) !important;
-        }
-
-        /* 송은석 - 맨 오른쪽 */
-        html[data-device-type="phone"]
-        #phase4-room-background > img[src$="eunseok.png"] {
-          left: 101% !important;
-          width: 120vw !important;
-
-          transform: translateX(-50%) !important;
-        }
-
-        /* 등장인물 이름표 */
-        html[data-device-type="phone"]
-        #phase4-room-background .phase4-sohee-name {
-          left: 12px;
-          top: -28px;
-          padding: 4px 12px;
-          font-size: 15px;
         }
       }
 
@@ -807,6 +730,79 @@ box.onclick = event => {
 
 function phase4Wait(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+/* ========================================
+   스마트폰 세로 전용 인물 초상화 2x2 영역
+======================================== */
+
+function isPhase4PhonePortrait() {
+  return (
+    document.documentElement.dataset.deviceType === "phone" &&
+    window.matchMedia(
+      "(max-width: 650px) and (orientation: portrait)"
+    ).matches
+  );
+}
+
+function phase4EnsureMobileCastGrid(room) {
+  if (!room) return null;
+
+  let grid = room.querySelector("#phase4-mobile-cast-grid");
+  if (grid) return grid;
+
+  grid = document.createElement("div");
+  grid.id = "phase4-mobile-cast-grid";
+
+  grid.innerHTML = `
+    <div
+      class="phase4-mobile-cast-slot phase4-slot-wonbin"
+      data-character="wonbin"
+    ></div>
+
+    <div
+      class="phase4-mobile-cast-slot phase4-slot-sohee"
+      data-character="sohee"
+    ></div>
+
+    <div
+      class="phase4-mobile-cast-slot phase4-slot-anton"
+      data-character="anton"
+    ></div>
+
+    <div
+      class="phase4-mobile-cast-slot phase4-slot-eunseok"
+      data-character="eunseok"
+    ></div>
+  `;
+
+  room.appendChild(grid);
+  return grid;
+}
+
+function phase4PlaceCharacter(room, imageNode, characterKey) {
+  if (!room || !imageNode) return;
+
+  imageNode.dataset.phase4Character = characterKey;
+  imageNode.classList.add("phase4-mobile-cast-image");
+
+  if (!isPhase4PhonePortrait()) {
+    room.appendChild(imageNode);
+    return;
+  }
+
+  const grid = phase4EnsureMobileCastGrid(room);
+
+  const slot = grid?.querySelector(
+    `[data-character="${characterKey}"]`
+  );
+
+  if (!slot) {
+    room.appendChild(imageNode);
+    return;
+  }
+
+  slot.appendChild(imageNode);
 }
 
 
@@ -1291,7 +1287,7 @@ transform: "translate(-50%, -50%) scale(1.2)",
 
   if (!isPhase4()) return;
 
-  room.appendChild(wonbin);
+  phase4PlaceCharacter(room, wonbin, "wonbin");
 
   requestAnimationFrame(() => {
     requestAnimationFrame(() => {
@@ -1364,7 +1360,7 @@ transform: "translate(-50%, -50%) scale(1.12)",
 
   if (!isPhase4()) return;
 
-  room.appendChild(anton);
+  phase4PlaceCharacter(room, anton, "anton");
 
   requestAnimationFrame(() => {
     requestAnimationFrame(() => {
@@ -1445,7 +1441,7 @@ transform: "translate(-50%, -50%) scale(1.08)",
   if (!isPhase4()) return;
 
   /* 기존 세 사람은 그대로 두고 은석만 추가 */
-  room.appendChild(eunseok);
+  phase4PlaceCharacter(room, eunseok, "eunseok");
 
   /* 0% → 100% 페이드인 */
   requestAnimationFrame(() => {
@@ -1682,8 +1678,9 @@ document.addEventListener(
     
 
 
-    /* ========================================
+        /* ========================================
        소희 / 원빈 이름표 디자인
+       + 스마트폰 세로 전용 2x2 초상화 영역
     ======================================== */
 
     if (
@@ -1697,7 +1694,6 @@ document.addEventListener(
 
       style.textContent = `
 
-
 /* Phase 4 방 화면 텍스트 및 이미지 선택 방지 */
 #phase4-room-background,
 #phase4-room-background * {
@@ -1706,37 +1702,155 @@ document.addEventListener(
   -webkit-user-drag: none !important;
 }
 
+#phase4-room-background #phase4-dialogue-box {
+  overflow: visible !important;
+}
 
+#phase4-room-background .phase4-sohee-name {
+  position: absolute;
+  left: 17px;
+  top: -32px;
 
-        #phase4-room-background #phase4-dialogue-box {
-          overflow: visible !important;
-        }
+  padding: 4px 17px;
+  box-sizing: border-box;
 
-        #phase4-room-background .phase4-sohee-name {
-          position: absolute;
+  border: 3px solid #f0f0f0;
+  border-radius: 6px;
 
-          left: 17px;
-          top: -32px;
+  background: rgba(8, 8, 8, 0.96);
+  color: #ffffff;
 
-          padding: 4px 17px;
-          box-sizing: border-box;
+  font-family: "DungGeunMo", "Gulim", sans-serif;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.2;
 
-          border: 3px solid #f0f0f0;
-          border-radius: 6px;
+  white-space: nowrap;
+  pointer-events: none;
+}
 
-          background: rgba(8, 8, 8, 0.96);
-          color: #ffffff;
+/* 기본은 숨김 - 스마트폰 세로에서만 사용 */
+#phase4-room-background #phase4-mobile-cast-grid {
+  display: none;
+}
 
-          font-family:
-            "DungGeunMo", "Gulim", sans-serif;
+@media (max-width: 650px) and (orientation: portrait) {
 
-          font-size: 18px;
-          font-weight: 400;
-          line-height: 1.2;
+  html[data-device-type="phone"]
+  #phase4-room-background {
+    background-position: center center !important;
+  }
 
-          white-space: nowrap;
-          pointer-events: none;
-        }
+  html[data-device-type="phone"]
+  #phase4-room-background #phase4-mobile-cast-grid {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    top: calc(env(safe-area-inset-top, 0px) + 18px);
+    bottom: calc(
+      clamp(184px, 24dvh, 240px) +
+      max(28px, env(safe-area-inset-bottom, 0px))
+    );
+
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 12px;
+
+    z-index: 9;
+    pointer-events: none;
+  }
+
+  html[data-device-type="phone"]
+  #phase4-room-background .phase4-mobile-cast-slot {
+    position: relative;
+    min-height: 0;
+    overflow: hidden;
+
+    border: 2px solid rgba(255, 255, 255, 0.78);
+    border-radius: 10px;
+
+    background: rgba(23, 51, 225, 0.92);
+
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.18),
+      0 10px 22px rgba(0, 0, 0, 0.32);
+  }
+
+  html[data-device-type="phone"]
+  #phase4-room-background .phase4-mobile-cast-slot::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+
+    background:
+      linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.08),
+        rgba(0, 0, 0, 0.16)
+      );
+
+    pointer-events: none;
+  }
+
+  html[data-device-type="phone"]
+  #phase4-room-background .phase4-mobile-cast-image {
+    position: absolute !important;
+    left: 50% !important;
+    top: auto !important;
+    bottom: 0 !important;
+
+    width: auto !important;
+    height: 124% !important;
+
+    max-width: none !important;
+    max-height: none !important;
+
+    object-fit: contain !important;
+    transform:
+      translateX(-50%)
+      scale(var(--phase4-mobile-scale, 1)) !important;
+    transform-origin: center bottom !important;
+
+    pointer-events: none !important;
+  }
+
+  html[data-device-type="phone"]
+  #phase4-room-background
+  .phase4-slot-wonbin .phase4-mobile-cast-image {
+    left: 45% !important;
+    --phase4-mobile-scale: 1.08;
+  }
+
+  html[data-device-type="phone"]
+  #phase4-room-background
+  .phase4-slot-sohee .phase4-mobile-cast-image {
+    left: 50% !important;
+    --phase4-mobile-scale: 0.98;
+  }
+
+  html[data-device-type="phone"]
+  #phase4-room-background
+  .phase4-slot-anton .phase4-mobile-cast-image {
+    left: 52% !important;
+    --phase4-mobile-scale: 1.06;
+  }
+
+  html[data-device-type="phone"]
+  #phase4-room-background
+  .phase4-slot-eunseok .phase4-mobile-cast-image {
+    left: 54% !important;
+    --phase4-mobile-scale: 1.12;
+  }
+
+  html[data-device-type="phone"]
+  #phase4-room-background .phase4-sohee-name {
+    left: 12px;
+    top: -28px;
+    padding: 4px 12px;
+    font-size: 15px;
+  }
+}
       `;
 
       document.head.appendChild(style);
@@ -1831,19 +1945,17 @@ document.addEventListener(
     }
 
 
-    /* ========================================
+        /* ========================================
        소희 이미지 중앙 등장
-       기존 1.3배 확대 유지
+       스마트폰 세로에서는 초상화 칸에 배치
     ======================================== */
 
     Object.assign(portrait.style, {
       position: "absolute",
 
-      
-left: "41%",
-top: "48%",
-transform: "translate(-50%, -43%) scale(0.74)",
-
+      left: "41%",
+      top: "48%",
+      transform: "translate(-50%, -43%) scale(0.74)",
 
       maxWidth: "80vw",
       maxHeight: "88vh",
@@ -1861,7 +1973,7 @@ transform: "translate(-50%, -43%) scale(0.74)",
       pointerEvents: "none"
     });
 
-    room.appendChild(portrait);
+    phase4PlaceCharacter(room, portrait, "sohee");
 
 
     /* 소희 1.4초 디졸브 */
