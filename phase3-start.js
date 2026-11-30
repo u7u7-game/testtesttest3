@@ -6,6 +6,85 @@ const MESSAGE_WAIT_MS = 10000;
 const deleteFinishSound = new Audio("./sounds/error_2.mp4");
 deleteFinishSound.preload = "auto";
 
+// ========================================
+// 스마트폰 전용: 삭제 완료 효과음 준비
+// PC 기존 오디오 재생 방식 유지
+// ========================================
+
+const isPhase3Phone =
+  document.documentElement.dataset.deviceType === "phone";
+
+let mobileDeleteAudioContext = null;
+let mobileDeleteAudioBuffer = null;
+
+if (isPhase3Phone) {
+  mobileDeleteAudioContext =
+    new (window.AudioContext || window.webkitAudioContext)();
+
+  // 효과음 파일을 미리 읽어서 디코딩
+  fetch("./sounds/error_2.mp4")
+    .then(response => {
+      if (!response.ok) {
+        throw new Error("효과음 파일 로딩 실패");
+      }
+      return response.arrayBuffer();
+    })
+    .then(buffer =>
+      mobileDeleteAudioContext.decodeAudioData(buffer)
+    )
+    .then(decoded => {
+      mobileDeleteAudioBuffer = decoded;
+    })
+    .catch(error => {
+      console.warn(
+        "[Phase 3] 모바일 삭제 완료 효과음 준비 실패:",
+        error
+      );
+    });
+}
+
+function unlockMobileDeleteAudio() {
+  if (!mobileDeleteAudioContext) return;
+
+  // YES 버튼의 사용자 클릭 이벤트 안에서 실행
+  mobileDeleteAudioContext.resume().catch(error => {
+    console.warn(
+      "[Phase 3] 모바일 오디오 활성화 실패:",
+      error
+    );
+  });
+}
+
+function playDeleteFinishSound() {
+  // PC에서는 기존 HTML 오디오 사용
+  if (!isPhase3Phone) {
+    deleteFinishSound.play().catch(error => {
+      console.warn("[Phase 3] 삭제 완료 효과음 재생 실패:", error);
+    });
+    return;
+  }
+
+  // 스마트폰에서는 미리 준비한 오디오를 즉시 재생
+  if (
+    mobileDeleteAudioContext?.state === "running" &&
+    mobileDeleteAudioBuffer
+  ) {
+    const source = mobileDeleteAudioContext.createBufferSource();
+    source.buffer = mobileDeleteAudioBuffer;
+    source.connect(mobileDeleteAudioContext.destination);
+    source.start();
+    return;
+  }
+
+  // 준비되지 않았다면 기존 방식으로 재생 시도
+  deleteFinishSound.play().catch(error => {
+    console.warn(
+      "[Phase 3] 모바일 삭제 완료 효과음 재생 실패:",
+      error
+    );
+  });
+}
+
 
 const SMS_TIME = () => new Date().toLocaleTimeString("ko-KR", {
   hour: "numeric",
@@ -733,6 +812,8 @@ button.addEventListener("click", () => {
 
     started = true;
 
+        unlockMobileDeleteAudio();
+
     // YES 클릭 직후 로딩 시작
     const loadingOverlay = showLoading();
 
@@ -741,10 +822,8 @@ button.addEventListener("click", () => {
 
             loadingOverlay.remove();
 
-      // 삭제 완료 순간 효과음 재생
-      deleteFinishSound.play().catch(error => {
-        console.warn("[Phase 3] 삭제 완료 효과음 재생 실패:", error);
-      });
+            // 삭제 완료 순간 효과음 재생
+      playDeleteFinishSound();
 
       // 휴지통 변경 및 PC 잠금
       lockComputer();
@@ -773,16 +852,110 @@ button.addEventListener("click", () => {
 
 /* ========================================
    Phase 3 - 모든 문자 팝업 알림음
+   PC 기존 방식 유지 / 스마트폰 지연 개선
 ======================================== */
 
 const p3MessageSound = new Audio("./sounds/message.mp4");
 p3MessageSound.preload = "auto";
 
-
 const p3MessageNoticeSelector =
   "#phase3-message-notification, .p3-father-notice, .p3-unknown-new-notice";
 
+/* 스마트폰 전용 효과음 준비 */
+const p3IsPhone =
+  document.documentElement.dataset.deviceType === "phone";
 
+let p3MessageAudioContext = null;
+let p3MessageAudioBuffer = null;
+
+if (p3IsPhone) {
+  const AudioContextClass =
+    window.AudioContext || window.webkitAudioContext;
+
+  if (AudioContextClass) {
+    try {
+      p3MessageAudioContext = new AudioContextClass();
+
+      fetch("./sounds/message.mp4")
+        .then(response => {
+          if (!response.ok) {
+            throw new Error("문자 효과음 로딩 실패");
+          }
+          return response.arrayBuffer();
+        })
+        .then(buffer =>
+          p3MessageAudioContext.decodeAudioData(buffer)
+        )
+        .then(decoded => {
+          p3MessageAudioBuffer = decoded;
+        })
+        .catch(error => {
+          console.warn(
+            "[Phase 3] 문자 효과음 준비 실패:",
+            error
+          );
+        });
+    } catch (error) {
+      console.warn(
+        "[Phase 3] 오디오 초기화 실패:",
+        error
+      );
+    }
+  }
+
+  // 스마트폰에서 플레이어가 화면을 터치하면
+  // 오디오 재생 상태를 활성화하도록 시도
+  document.addEventListener(
+    "pointerdown",
+    () => {
+      if (
+        p3MessageAudioContext &&
+        p3MessageAudioContext.state !== "running"
+      ) {
+        p3MessageAudioContext.resume().catch(() => {});
+      }
+    },
+    { capture: true }
+  );
+}
+
+/* 문자 알림음 재생 */
+function p3PlayMessageNoticeSound() {
+  // 스마트폰에서 준비된 오디오가 사용 가능하면
+  // 새 파일 로딩 없이 재생
+  if (
+    p3IsPhone &&
+    p3MessageAudioContext?.state === "running" &&
+    p3MessageAudioBuffer
+  ) {
+    try {
+      const source =
+        p3MessageAudioContext.createBufferSource();
+
+      source.buffer = p3MessageAudioBuffer;
+      source.connect(p3MessageAudioContext.destination);
+      source.start(0);
+
+      return;
+    } catch (error) {
+      console.warn(
+        "[Phase 3] 문자 효과음 재생 오류:",
+        error
+      );
+    }
+  }
+
+  // PC는 기존 Audio 재생 방식 그대로 사용
+  // 스마트폰에서도 준비가 안 된 경우 기존 방식 사용
+  p3MessageSound.pause();
+  p3MessageSound.currentTime = 0;
+
+  p3MessageSound.play().catch(error => {
+    console.warn("문자 알림음 재생 실패:", error);
+  });
+}
+
+/* 기존 문자 팝업 감지 */
 const p3MessageSoundObserver = new MutationObserver(records => {
   let noticeAppeared = false;
 
@@ -804,13 +977,7 @@ const p3MessageSoundObserver = new MutationObserver(records => {
 
   if (!noticeAppeared) return;
 
-  /* 새 알림마다 처음부터 효과음 재생 */
-  p3MessageSound.pause();
-  p3MessageSound.currentTime = 0;
-
-  p3MessageSound.play().catch(error => {
-    console.warn("문자 알림음 재생 실패:", error);
-  });
+  p3PlayMessageNoticeSound();
 });
 
 p3MessageSoundObserver.observe(document.documentElement, {

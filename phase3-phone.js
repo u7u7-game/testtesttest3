@@ -95,13 +95,73 @@
         flex: 0 0 26px;
       }
 
-      /* 문자 목록과 대화방의 상단 높이 */
-      html[data-device-type="phone"] #phase3-phone-screen .p3-head,
-      html[data-device-type="phone"] #phase3-phone-screen .p3-list-top {
-        height: 48px !important;
-        min-height: 48px !important;
-        flex: 0 0 48px !important;
+            /* ========================================
+         스마트폰 전용: Phase 3 상단바 정렬
+         PC 기존 설정 유지
+      ======================================== */
+
+      /* 문자, 통화 기록, 녹음 파일 상단바 */
+      html[data-device-type="phone"]
+      #phase3-phone-screen .p3-head,
+      html[data-device-type="phone"]
+      #phase3-phone-screen .p3-list-top {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: 8px !important;
+
+        height: 52px !important;
+        min-height: 52px !important;
+        flex: 0 0 52px !important;
+
         padding: 0 12px !important;
+        box-sizing: border-box;
+      }
+
+      /* 뒤로가기 버튼 크기와 위치 통일 */
+      html[data-device-type="phone"]
+      #phase3-phone-screen .p3-head .p3-back,
+      html[data-device-type="phone"]
+      #phase3-phone-screen .p3-list-top .p3-back {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+
+        width: 32px !important;
+        min-width: 32px !important;
+        height: 40px !important;
+        min-height: 40px !important;
+        flex: 0 0 32px !important;
+
+        margin: 0 !important;
+        padding: 0 !important;
+
+        font-size: 30px !important;
+        line-height: 1 !important;
+
+        transform: translateY(2px) !important;
+        touch-action: manipulation;
+      }
+
+      /* 상단 제목 공통 정렬 */
+      html[data-device-type="phone"]
+      #phase3-phone-screen .p3-head-text,
+      html[data-device-type="phone"]
+      #phase3-phone-screen .p3-list-top-title {
+        min-width: 0;
+        margin: 0 !important;
+        padding: 0 !important;
+        text-align: left !important;
+      }
+
+      /* 오른쪽 검색·더보기 버튼은 오른쪽 끝 */
+      html[data-device-type="phone"]
+      #phase3-phone-screen .p3-head-actions,
+      html[data-device-type="phone"]
+      #phase3-phone-screen .p3-rec-header-actions,
+      html[data-device-type="phone"]
+      #phase3-phone-screen .p3-call-toolbar-icons {
+        margin-left: auto !important;
       }
 
       /* 문자 목록 도구 영역 */
@@ -543,13 +603,17 @@
       font-size: 13px;
     }
 
-    .p3-compose-smile {
-      width: 28px;
+        .p3-compose-smile {
+      width: 34px;
       height: 28px;
       display: grid;
       place-items: center;
-      color: #8c8f97;
-      font-size: 18px;
+      color: #707780;
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1;
+      white-space: nowrap;
       flex-shrink: 0;
     }
 
@@ -1772,7 +1836,7 @@ if (fatherRow) {
       <div class="p3-compose">
         <span class="p3-plus" aria-hidden="true">＋</span>
         <div class="p3-compose-placeholder">메시지 입력</div>
-        <span class="p3-compose-smile" aria-hidden="true">☺</span>
+        <span class="p3-compose-smile" aria-hidden="true">전송</span>
       </div>
     `;
 
@@ -2374,11 +2438,11 @@ ${p3EscapeText((thread.messages[thread.messages.length - 1]?.text || "").replace
       <div class="p3-compose">
         <span class="p3-plus" aria-hidden="true">＋</span>
         <div class="p3-compose-placeholder">메시지 입력</div>
-        <span class="p3-compose-smile" aria-hidden="true">☺</span>
+        <span class="p3-compose-smile" aria-hidden="true">전송</span>
       </div>
     `;
 
-    // 대화방 진입 시 가장 최근 문자부터 표시
+        // 대화방 진입 시 가장 최근 문자부터 표시
     const chat = overlay.querySelector("#p3-other-chat");
 
     requestAnimationFrame(() => {
@@ -2386,6 +2450,13 @@ ${p3EscapeText((thread.messages[thread.messages.length - 1]?.text || "").replace
         chat.scrollTop = chat.scrollHeight;
       }
     });
+
+    /* 발신자표시제한 대화방 진입 이벤트 */
+    if (threadId === "unknown-threat") {
+      document.dispatchEvent(
+        new Event("game:phase3-unknown-threat-chat-opened")
+      );
+    }
   }
 
 

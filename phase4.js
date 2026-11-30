@@ -295,6 +295,19 @@ scrollbar-width: none !important;
 
       @media (max-width: 650px) and (orientation: portrait) {
 
+              /* ========================================
+           Phase 4 스마트폰 세로: 방 배경 확대
+           PC의 기존 배경 구도는 유지
+        ======================================== */
+
+        html[data-device-type="phone"]
+        #phase4-room-background {
+          background-size: auto 125% !important;
+          background-position: center 43% !important;
+          background-repeat: no-repeat !important;
+          overflow: hidden !important;
+        }
+
         /* 화면 아래 자막바 */
         html[data-device-type="phone"] #phase4-dialogue-box {
           left: 10px;
@@ -325,58 +338,57 @@ scrollbar-width: none !important;
           touch-action: manipulation;
         }
 
-        /* ========================================
+                /* ========================================
            모바일 세로 전용 등장인물 공통 설정
-           원래 PC 좌표는 유지
+           PC 원본 인물 배치 유지
         ======================================== */
 
         html[data-device-type="phone"]
         #phase4-room-background > img[src$=".png"] {
-          top: calc(100% - clamp(180px, 35dvh, 290px)) !important;
+          top: auto !important;
+          bottom: clamp(140px, 22dvh, 210px) !important;
 
           max-width: none !important;
           max-height: none !important;
           height: auto !important;
+
+          object-fit: contain !important;
         }
 
-        /* 소희 */
+        /* 소희 - 중앙에서 약간 왼쪽 */
         html[data-device-type="phone"]
         #phase4-room-background > img[src$="sohee_(3).png"] {
           left: 39% !important;
-          width: 64vw !important;
+          width: 126vw !important;
 
-          transform:
-            translate(-50%, -50%) scale(0.96) !important;
+          transform: translateX(-50%) !important;
         }
 
-        /* 박원빈 */
+        /* 박원빈 - 왼쪽으로 이동해 소희와 간격 확보 */
         html[data-device-type="phone"]
         #phase4-room-background > img[src$="wonbin.png"] {
-          left: 16% !important;
-          width: 62vw !important;
+          left: 8% !important;
+          width: 120vw !important;
 
-          transform:
-            translate(-50%, -50%) scale(1.04) !important;
+          transform: translateX(-50%) !important;
         }
 
-        /* 이찬영 */
+        /* 이찬영 - 소희 오른쪽 */
         html[data-device-type="phone"]
         #phase4-room-background > img[src$="anton.png"] {
-          left: 63% !important;
-          width: 62vw !important;
+          left: 70% !important;
+          width: 120vw !important;
 
-          transform:
-            translate(-50%, -50%) scale(1.08) !important;
+          transform: translateX(-50%) !important;
         }
 
-        /* 송은석 */
+        /* 송은석 - 맨 오른쪽 */
         html[data-device-type="phone"]
         #phase4-room-background > img[src$="eunseok.png"] {
-          left: 86% !important;
-          width: 62vw !important;
+          left: 101% !important;
+          width: 120vw !important;
 
-          transform:
-            translate(-50%, -50%) scale(1.05) !important;
+          transform: translateX(-50%) !important;
         }
 
         /* 등장인물 이름표 */

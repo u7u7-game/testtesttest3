@@ -6,6 +6,21 @@
   const viewedDocuments = new Set();
   let endingStarted = false;
 
+    // ========================================
+  // 스마트폰 전용: 삭제 확인창 효과음 미리 준비
+  // PC 기존 효과음 처리 유지
+  // ========================================
+
+  const mobileDeleteConfirmSound =
+    document.documentElement.dataset.deviceType === "phone"
+      ? new Audio("./sounds/error.mp4")
+      : null;
+
+  if (mobileDeleteConfirmSound) {
+    mobileDeleteConfirmSound.preload = "auto";
+    mobileDeleteConfirmSound.load();
+  }
+
   function isPhase2() {
     return document.documentElement.dataset.gamePhase === "2";
   }
@@ -336,8 +351,17 @@ function showDeleteConfirm() {
 
     document.body.appendChild(overlay);
 
-  // 삭제 확인창 등장 효과음
-  const deleteConfirmSound = new Audio("./sounds/error.mp4");
+    // 삭제 확인창 등장 효과음
+  // PC: 기존 방식 유지
+  // 스마트폰: 미리 준비한 효과음 사용
+  const deleteConfirmSound =
+    mobileDeleteConfirmSound ||
+    new Audio("./sounds/error.mp4");
+
+  if (mobileDeleteConfirmSound) {
+    deleteConfirmSound.pause();
+    deleteConfirmSound.currentTime = 0;
+  }
 
   deleteConfirmSound.play().catch(error => {
     console.warn("[Phase 2] 오류 효과음 재생 실패:", error);

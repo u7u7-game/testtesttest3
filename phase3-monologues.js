@@ -367,53 +367,43 @@ document.addEventListener("click", event => {
 
 
 /* ========================================
-   독백 004 : 발신자표시제한 맨 위 문자 확인
+   독백 004 : 발신자표시제한 대화방 진입
 ======================================== */
 
 let p3UnknownThreatTopRead = false;
 
-document.addEventListener("scroll", event => {
-  if (p3UnknownThreatTopRead) return;
+document.addEventListener(
+  "game:phase3-unknown-threat-chat-opened",
+  () => {
+    /* 독백은 최초 한 번만 실행 */
+    if (p3UnknownThreatTopRead) return;
 
-  const chat = event.target;
+    const screen = document.getElementById(
+      "phase3-phone-screen"
+    );
 
-  /* 추가 문자 대화방의 스크롤만 감지 */
-  if (
-    !(chat instanceof Element) ||
-    chat.id !== "p3-other-chat"
-  ) return;
+    if (!screen) return;
 
-  /* Phase 3 휴대폰 내부인지 확인 */
-  const screen = document.getElementById(
-    "phase3-phone-screen"
-  );
+    /* 발신자표시제한 대화방인지 확인 */
+    const chat = screen.querySelector("#p3-other-chat");
 
-  if (!screen?.contains(chat)) return;
+    const senderName = screen.querySelector(
+      ".p3-head-name"
+    )?.textContent.trim();
 
-  /* 발신자표시제한 대화방인지 확인 */
-  const senderName = screen.querySelector(
-    ".p3-head-name"
-  )?.textContent.trim();
+    if (!chat || senderName !== "발신자표시제한") {
+      return;
+    }
 
-  if (senderName !== "발신자표시제한") return;
+    p3UnknownThreatTopRead = true;
 
-  /* 실제로 스크롤이 가능한 대화방이어야 함 */
-  if (chat.scrollHeight <= chat.clientHeight + 10) {
-    return;
+    /* 기존 독백 004 실행 */
+    triggerPhase3Monologue("unknown-threat-top-read");
+
+    /* 기존 기괴한 뒤틀림 애니메이션 유지 */
+    p3ApplyDistortedText();
   }
-
-  /* 맨 위 첫 번째 문자까지 도달했을 때 */
-  if (chat.scrollTop > 12) return;
-
-  /* 최초 한 번만 독백 발생 */
-  p3UnknownThreatTopRead = true;
-
-  triggerPhase3Monologue("unknown-threat-top-read");
-
-  /* 기존 기괴한 뒤틀림 애니메이션 적용 */
-  p3ApplyDistortedText();
-
-}, true);
+);
 
 
 /* ========================================

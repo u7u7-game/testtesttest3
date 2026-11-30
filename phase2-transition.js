@@ -185,7 +185,7 @@ if (video) {
     isRunning = false;
   };
 
-  // ========================================
+   // ========================================
 // 2페이즈 전환: 소희의 기억 영상 재생
 // ========================================
 
@@ -234,26 +234,66 @@ video.addEventListener("playing", () => {
   video.style.opacity = "1";
 });
 
-  // 영상 재생 시도
+    // 영상 재생 시도
   const tryPlay = async () => {
     try {
       await video.play();
       playButton.hidden = true;
     } catch (error) {
       console.warn("[게임] 영상 자동 재생이 차단되었습니다.", error);
-      playButton.hidden = false;
+
+      const isPhone =
+        document.documentElement.dataset.deviceType === "phone";
+
+      // PC는 원래 코드의 동작 그대로 유지
+      if (!isPhone) {
+        playButton.hidden = false;
+        return;
+      }
+
+      // 스마트폰: 버튼 없이 음소거 자동재생 재시도
+      playButton.hidden = true;
+
+      try {
+        video.muted = true;
+        video.defaultMuted = true;
+        video.setAttribute("muted", "");
+
+        await video.play();
+      } catch (mutedError) {
+        console.warn(
+          "[게임] 기억 영상 자동재생 실패",
+          mutedError
+        );
+
+        // 재생이 불가능해도 게임 진행이 멈추지 않도록
+        video.dispatchEvent(new Event("ended"));
+      }
     }
   };
 
   playButton.addEventListener("click", tryPlay);
 
-  // 영상 파일 로딩 오류
+    // 영상 파일 로딩 오류
   video.addEventListener("error", () => {
-    playButton.textContent = "영상 파일을 불러올 수 없습니다.";
-    playButton.disabled = true;
-    playButton.hidden = false;
+    console.error(
+      "[게임] ./videos/memory.mp4 경로를 확인하세요."
+    );
 
-    console.error("[게임] ./videos/memory.mp4 경로를 확인하세요.");
+    const isPhone =
+      document.documentElement.dataset.deviceType === "phone";
+
+    // PC: 기존 오류 처리 유지
+    if (!isPhone) {
+      playButton.textContent = "영상 파일을 불러올 수 없습니다.";
+      playButton.disabled = true;
+      playButton.hidden = false;
+      return;
+    }
+
+    // 스마트폰: 오류 버튼 없이 다음 장면 진행
+    playButton.hidden = true;
+    video.dispatchEvent(new Event("ended"));
   }, { once: true });
 
   // 영상이 끝나면 다시 검은 화면으로
@@ -507,27 +547,65 @@ document.addEventListener("game:phase2-memory-ended", () => {
       playButton.hidden = true;
     });
 
-    // 자동재생 시도
+            // 자동재생 시도
     const tryPlay = async () => {
       try {
         await video.play();
       } catch (error) {
         console.warn("[게임] 트랜지션 자동재생 차단", error);
-        playButton.hidden = false;
+
+        const isPhone =
+          document.documentElement.dataset.deviceType === "phone";
+
+        // PC 기존 동작 유지
+        if (!isPhone) {
+          playButton.hidden = false;
+          return;
+        }
+
+        // 스마트폰: 버튼 없이 음소거 자동재생 재시도
+        playButton.hidden = true;
+
+        try {
+          video.muted = true;
+          video.defaultMuted = true;
+          video.setAttribute("muted", "");
+
+          await video.play();
+        } catch (mutedError) {
+          console.warn(
+            "[게임] 트랜지션 영상 자동재생 실패",
+            mutedError
+          );
+
+          // 자동재생 자체가 불가능하면 다음 장면 진행
+          video.dispatchEvent(new Event("ended"));
+        }
       }
     };
 
     playButton.addEventListener("click", tryPlay);
 
-    // 영상 로딩 실패
+           // 영상 로딩 실패
     video.addEventListener("error", () => {
-      playButton.textContent = "VIDEO ERROR";
-      playButton.disabled = true;
-      playButton.hidden = false;
-
       console.error(
         "[게임] ./videos/transition.mp4 파일을 확인하세요."
       );
+
+      const isPhone =
+        document.documentElement.dataset.deviceType === "phone";
+
+      // PC 기존 오류 처리 유지
+      if (!isPhone) {
+        playButton.textContent = "VIDEO ERROR";
+        playButton.disabled = true;
+        playButton.hidden = false;
+        return;
+      }
+
+      // 스마트폰: 버튼 없이 다음 장면으로 진행
+      playButton.hidden = true;
+      video.dispatchEvent(new Event("ended"));
     }, { once: true });
 
     // 트랜지션 영상이 완전히 끝난 뒤

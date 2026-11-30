@@ -861,8 +861,71 @@ min-height: 0;
     -webkit-overflow-scrolling: touch;
   }
 
-  /* 메뉴 열기·뒤로가기 버튼의 손가락 터치 영역 */
-  html:is([data-device-type="phone"], [data-device-type="tablet"])
+    /* ========================================
+     스마트폰 전용: Doodle 스토어 상단바 정렬
+     PC와 태블릿의 기존 디자인 유지
+  ======================================== */
+
+  /* 스토어 홈과 설치 내역의 상단바 높이 통일 */
+  html[data-device-type="phone"]
+  #phase3-phone-screen .p3-store-header,
+  html[data-device-type="phone"]
+  #phase3-phone-screen .p3-store-history-top {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+
+    height: 52px;
+    min-height: 52px;
+    flex: 0 0 52px;
+
+    padding: 0 12px;
+    box-sizing: border-box;
+  }
+
+  /* 메뉴와 뒤로가기 버튼의 위치 통일 */
+  html[data-device-type="phone"]
+  #phase3-phone-screen .p3-store-header > .p3-store-icon-btn,
+  html[data-device-type="phone"]
+  #phase3-phone-screen .p3-store-history-top > .p3-store-icon-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex: 0 0 32px;
+    width: 32px;
+    height: 40px;
+    min-height: 40px;
+
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+
+    touch-action: manipulation;
+  }
+
+  /* 제목 시작 위치와 세로 정렬 통일 */
+  html[data-device-type="phone"]
+  #phase3-phone-screen .p3-store-header-title,
+  html[data-device-type="phone"]
+  #phase3-phone-screen .p3-store-history-title {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    text-align: left;
+    line-height: 1.3;
+  }
+
+  /* 검색 및 더보기 아이콘은 오른쪽 끝 */
+  html[data-device-type="phone"]
+  #phase3-phone-screen .p3-store-header-actions {
+    margin-left: auto;
+  }
+
+  /* 태블릿의 기존 터치 영역 유지 */
+  html[data-device-type="tablet"]
   #phase3-phone-screen .p3-store-icon-btn {
     min-width: 42px;
     min-height: 42px;
@@ -967,7 +1030,7 @@ min-height: 0;
       scroll-snap-align: start;
     }
   }
-    
+
 `;
 
 
